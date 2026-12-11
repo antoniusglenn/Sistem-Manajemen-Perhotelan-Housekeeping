@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{# daftar.html = tabel data. Satu file ini dipakai untuk SEMUA tabel (isi dari tabel.py). #}
+{% block judul %}{{ info.judul }}{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div class="judul-halaman">
+    <span class="ikon-kotak">{{ info.ikon }}</span>
+    <div><h1>{{ info.judul }}</h1><p class="redup">{{ baris|length }} data tersimpan</p></div>
+  </div>
+  <a class="tombol hijau" href="{{ url_for('form', nama=nama) }}">+ Tambah Data</a>
+</div>
+
+<div class="cari-kotak"><span>🔎</span><input id="cari" placeholder="Cari data..."></div>
+
+<div class="kartu gulir">
+  <table>
+    <thead><tr>
+      <th>ID</th>
+      {% for k, label, tipe, extra in info.kolom %}<th>{{ label }}</th>{% endfor %}
+      <th>Aksi</th>
+    </tr></thead>
+    <tbody>
+    {% for b in baris %}
+      <tr>
+        <td>{{ b[info.pk] }}</td>
+        {% for k, label, tipe, extra in info.kolom %}
+        <td>
+          {#- tampilan sel menyesuaikan tipe kolom -#}
+          {%- if tipe == 'relasi' %}{{ relasi[k].get(b[k], b[k]) }}                {# ID -> nama #}
+          {%- elif tipe == 'password' %}••••••                                       {# disembunyikan #}
+          {%- elif tipe == 'pilihan' %}<span class="lencana {{ b[k]|warna }}">{{ b[k] }}</span>
+          {%- elif k == 'harga' %}{{ b[k]|rupiah }}
+          {%- else %}{{ b[k] }}{% endif -%}
+        </td>
+        {% endfor %}
+        <td><div class="aksi">
+          <a href="{{ url_for('form', nama=nama, id_baris=b[info.pk]) }}">Edit</a>
+          {# Hapus = form POST kecil + konfirmasi sebelum dikirim #}
+          <form method="post" action="{{ url_for('hapus', nama=nama, id_baris=b[info.pk]) }}"
+                onsubmit="return confirm('Hapus data ini? Data lain yang terhubung dengannya juga akan ikut terhapus.')">
+            <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+            <button class="hapus">Hapus</button>
+          </form>
+        </div></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="{{ info.kolom|length + 2 }}" class="kosong">Belum ada data.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  // Pencarian langsung: sembunyikan baris yang tidak mengandung kata yang diketik.
+  document.getElementById("cari").addEventListener("input", function () {
+    const kata = this.value.toLowerCase();
+    document.querySelectorAll("tbody tr").forEach(function (tr) {
+      const isi = Array.from(tr.cells).slice(0, -1).map(td => td.textContent).join(" ");
+      tr.hidden = !isi.toLowerCase().includes(kata);
+    });
+  });
+</script>
+{% endblock %}

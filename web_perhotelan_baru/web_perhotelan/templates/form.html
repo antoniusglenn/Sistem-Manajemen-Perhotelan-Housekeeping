@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{# form.html = form tambah/edit untuk SEMUA tabel. Jenis input mengikuti "tipe" di tabel.py. #}
+{% block judul %}{{ info.judul }}{% endblock %}
+{% block isi %}
+<form method="post" class="kartu formulir">
+  <div class="form-kepala">
+    <span class="ikon-kotak">{{ info.ikon }}</span>
+    <h2>{{ 'Edit' if id_baris is not none else 'Tambah' }} {{ info.judul }}</h2>
+  </div>
+
+  <div class="form-isi">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">   {# token anti-CSRF #}
+  {% for k, label, tipe, extra in info.kolom %}
+    {% set nilai = data.get(k, '') %}   {# nilai lama (kosong jika tambah) #}
+    <label>{{ label }}
+    {% if tipe == 'relasi' %}
+      {# dropdown dari tabel lain (foreign key): tampil nama, tersimpan ID #}
+      <select name="{{ k }}" required>
+        <option value="">-- pilih --</option>
+        {% for id, teks in relasi[k].items() %}
+        <option value="{{ id }}" {{ 'selected' if id|string == nilai|string }}>{{ teks }}</option>
+        {% endfor %}
+      </select>
+    {% elif tipe == 'pilihan' %}
+      {# dropdown dengan daftar tetap #}
+      <select name="{{ k }}" required>
+        <option value="">-- pilih --</option>
+        {% if nilai and nilai not in extra %}<option selected>{{ nilai }}</option>{% endif %}
+        {% for p in extra %}<option {{ 'selected' if p == nilai }}>{{ p }}</option>{% endfor %}
+      </select>
+    {% elif tipe == 'password' %}
+      <input type="password" name="{{ k }}" maxlength="100" autocomplete="new-password"
+             {% if id_baris is none %}required{% else %}placeholder="Kosongkan jika tidak diganti"{% endif %}>
+    {% elif tipe == 'angka' %}
+      <input type="number" name="{{ k }}" min="0" value="{{ nilai }}" required>
+    {% elif tipe == 'tanggal' %}
+      <input type="date" name="{{ k }}" value="{{ nilai }}" required>
+    {% elif tipe == 'waktu' %}
+      <input type="datetime-local" step="1" name="{{ k }}" value="{{ nilai|string|replace(' ', 'T') }}" required>
+    {% else %}
+      <input name="{{ k }}" maxlength="{{ 50 if k in ['no_kamar', 'no_hp', 'no_identitas', 'keterangan'] else 100 }}" value="{{ nilai }}" required>
+    {% endif %}
+    </label>
+  {% endfor %}
+  <div class="baris-tombol">
+    <button class="tombol">Simpan</button>
+    <a class="tombol garis" href="{{ url_for('daftar', nama=nama) }}">Batal</a>
+  </div>
+  </div>
+</form>
+{% endblock %}

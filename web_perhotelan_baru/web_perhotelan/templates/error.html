@@ -1,0 +1,17 @@
+<!doctype html>
+{# error.html = tampil jika MySQL tidak bisa dihubungi (lihat database_mati di app.py). #}
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database tidak terhubung</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="galat"><div class="kartu">
+    <span class="ikon-kotak besar">🔌</span>
+    <h1>Database tidak terhubung</h1>
+    <p>Pastikan MySQL di Laragon sudah dijalankan (<strong>Start All</strong>) dan isi <code>config.py</code> sudah benar.</p>
+    <p class="redup">{{ pesan }}</p>
+  </div></div>
+</body>
+</html>

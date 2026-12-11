@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{# login.html = halaman masuk. Kiri: banner berwarna. Kanan: form. #}
+{% block judul %}Login{% endblock %}
+{% block luar %}
+<div class="login">
+  <section class="login-hero">
+    <span class="bola b1"></span><span class="bola b2"></span><span class="bola b3"></span>
+    <div class="login-isi">
+      <span class="logo-besar">🏨</span>
+      <h1>Hotel &amp; Housekeeping</h1>
+      <p>Kelola kamar, tamu, reservasi, dan kebersihan hotel dalam satu tempat.</p>
+      <ul class="fitur">
+        <li>🛏️ Pantau status kamar</li>
+        <li>📅 Atur reservasi tamu</li>
+        <li>🧹 Jadwalkan pembersihan</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="login-form">
+    <form method="post" class="kartu">
+      <h2>Selamat datang 👋</h2>
+      <p class="redup">Masuk dengan akun petugas Anda.</p>
+      {% for kategori, pesan in get_flashed_messages(with_categories=true) %}
+        <div class="pesan {{ kategori }}">{{ pesan }}</div>
+      {% endfor %}
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <label>Username <input name="username" required autofocus placeholder="contoh: glenn2828"></label>
+      <label>Password <input type="password" name="password" required placeholder="Kata sandi"></label>
+      <button class="tombol">Masuk</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

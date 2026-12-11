@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{# dashboard.html = ringkasan: banner sapaan, 5 kartu angka, dan kartu tiap kamar. #}
+{% block isi %}
+
+{# Banner sapaan (sapa dan tanggal dikirim dari dashboard() di app.py) #}
+<section class="hero">
+  <div>
+    <p class="hero-kecil">{{ tanggal }}</p>
+    <h1>Selamat {{ sapa }}, {{ session.nama }}!</h1>
+    <p class="hero-teks">Berikut ringkasan kondisi hotel hari ini.</p>
+  </div>
+  <div class="hero-aksi">
+    <a class="tombol terang" href="{{ url_for('form', nama='reservasi') }}">+ Reservasi</a>
+    <a class="tombol terang" href="{{ url_for('form', nama='tamu') }}">+ Tamu</a>
+    <a class="tombol terang" href="{{ url_for('form', nama='laporan_kerusakan') }}">+ Lapor Kerusakan</a>
+  </div>
+</section>
+
+{# Kartu angka: tiap kartu punya warna sendiri lewat class stat-1 ... stat-5 #}
+{% set ikon = ['🛏️', '✅', '👥', '🛎️', '🔧'] %}
+<div class="grid-stat">
+  {% for label, angka in ringkasan %}
+  <div class="stat stat-{{ loop.index }}">
+    <span class="ikon-kotak">{{ ikon[loop.index0] }}</span>
+    <div><span class="redup">{{ label }}</span><span class="angka">{{ angka }}</span></div>
+  </div>
+  {% endfor %}
+</div>
+
+{# Kartu kamar: warna garis atas mengikuti status (hijau = tersedia, oranye = terisi) #}
+<h2>Daftar Kamar</h2>
+<div class="kamar-grid">
+  {% for k in kamar %}
+  <div class="kamar {{ k.keterangan|warna }}">
+    <div class="kamar-atas">
+      <span class="nomor-kamar">{{ k.no_kamar }}</span>
+      <span class="lencana {{ k.keterangan|warna }}">{{ k.keterangan }}</span>
+    </div>
+    <span class="lencana {{ k.tipe_kamar|warna }}">{{ k.tipe_kamar }}</span>
+    <p class="harga-kamar">{{ k.harga|rupiah }} <small>/ malam</small></p>
+  </div>
+  {% else %}
+  <p class="kosong">Belum ada kamar.</p>
+  {% endfor %}
+</div>
+{% endblock %}
